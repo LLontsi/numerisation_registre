@@ -1,0 +1,11 @@
+id,patient_hash,age,sexe,diagnostic,symptomes,traitement,centre_id,medecin_id,date_consultation,mois,saison,has_blockchain,blockchain_hash,age_group,num_symptoms,diagnostic_complexity,diagnostic_main
+11,6a3f1627,69,M,Paludisme simple,"Fièvre élevée,Frissons intenses,Maux ed tête","Artemether + Lumefantrine 6 comprimés, Paracét4mol 500m x3/j",1,1,2025-07-18,7,grande_saison_pluies,1,,elderly,3,16,Paludisme
+12,a6fb4617,68,F,Gastrite aigüe,"Douleurs éipgastriques,Nauses,Vomissements","Oméprazole 20mg .x2/j, S1pasfon, pégime ali_mentaire strict",1,1,2025-07-09,7,grande_saison_pluies,1,,elderly,3,14,Gastrite
+13,37bffdcd,23,M,Hypertensin artérielle,"Céphalées matinales,Vertiges,Palpit|ations","Amlodipine 5mg/j, Rég1ime hyposodé, Repos, Contrôle dans 15j",1,1,2025-07-29,7,grande_saison_pluies,1,,jeune_adulte,3,22,Hypertensin
+14,a438e3c9,31,M,Inrfection respiratoire aigüe,"Tux sèclhe persiistante,Fièvre,Dyspnée d'eff0rt","Amoxicillihe 1g x3/j pendant 7j, Exp3ctorant, Repo au lit",1,1,2025-07-05,7,grande_saison_pluies,1,,jeune_adulte,3,29,Inrfection
+15,a92e5412,18,F,Diabète type 2,"Polyurie,Polydipsie,Fatigue chronique","Metformine 850mg x2/j, Rég.ime diabétique, Exercise physique",1,1,2025-07-07,7,grande_saison_pluies,1,,adolescent,3,14,Diabète
+16,46cbf2f0,78,M,Arthrose u genou,"DQuleurs artciulaires,faideur matinale,Gonfl3ment","Diclofénac 50mg x3/j, Kinésithérapie, Repos articul@ire",1,1,2025-07-14,7,grande_saison_pluies,1,,elderly,3,16,Arthrose
+17,51c8702b,62,?,Conjonctivite bactérienne,"Yeux rouges,Larmoiëment,Démangeaisons oculaires","Collyre Tobramycine x4/j, Lavag oculaire sérum physiologique",1,1,2025-07-12,7,grande_saison_pluies,1,,senior,3,25,Conjonctivite
+18,51c23907,69,F,Diarrhée infectieuse,"Selles liquides fréquentes,Crampes abdominales,Fièvre","SRO après chque selle, Métronidazole 500mg x3/j, Régime hydrique",1,1,2025-07-07,7,grande_saison_pluies,1,,elderly,3,20,Diarrhée
+19,5a517e00,46,F,Céphalées 1de tension,"Maux de tête frontau,Tension cervicale,Fatigue","Paracétamol 1g x3/j, Repos, Relaxation, Éviter stress",1,1,2025-07-16,7,grande_saison_pluies,1,,adulte,3,21,Céphalées
+20,43f56dbf,44,mal,Dermatite atopique,"Démangeaisons cutanées,Rougeurs,Desquarnation","Crème Bétaméthasone x2/j, Cétirizine 10mg le soiir",1,1,2025-07-09,7,grande_saison_pluies,1,,adulte,3,18,Dermatite

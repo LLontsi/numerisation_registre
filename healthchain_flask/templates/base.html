@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}HealthChain AI - Admin{% endblock %}</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/feather-icons/4.29.0/feather.min.css">
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/modern.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/animations.css') }}">
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="loading-overlay">
+        <div class="loading-content">
+            <div class="pulse-logo"></div>
+            <p>Chargement...</p>
+        </div>
+    </div>
+
+    <!-- Sidebar -->
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 100 100" class="animated-logo">
+                        <circle cx="50" cy="50" r="45" fill="none" stroke="url(#gradient1)" stroke-width="3"/>
+                        <path d="M35 50 L45 50 L45 35 L55 35 L55 50 L65 50 L65 60 L55 60 L55 65 L45 65 L45 60 L35 60 Z" fill="url(#gradient1)"/>
+                        <defs>
+                            <linearGradient id="gradient1" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#2E7D32"/>
+                                <stop offset="100%" style="stop-color:#4CAF50"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <span class="logo-text">HealthChain AI</span>
+            </div>
+            <button class="sidebar-toggle" id="sidebar-toggle">
+                <i data-feather="menu"></i>
+            </button>
+        </div>
+
+        <div class="sidebar-menu">
+            <a href="{{ url_for('dashboard') }}" class="menu-item {% if request.endpoint == 'dashboard' %}active{% endif %}">
+                <i data-feather="grid"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="{{ url_for('ocr_results') }}" class="menu-item {% if request.endpoint == 'ocr_results' %}active{% endif %}">
+                <i data-feather="camera"></i>
+                <span>Résultats OCR</span>
+            </a>
+            <a href="{{ url_for('blockchain_view') }}" class="menu-item {% if request.endpoint == 'blockchain_view' %}active{% endif %}">
+                <i data-feather="shield"></i>
+                <span>Blockchain</span>
+            </a>
+            <a href="{{ url_for('datasets_view') }}" class="menu-item {% if request.endpoint == 'datasets_view' %}active{% endif %}">
+                <i data-feather="database"></i>
+                <span>Datasets</span>
+            </a>
+            
+            <div class="menu-separator"></div>
+            
+            <a href="#" class="menu-item">
+                <i data-feather="users"></i>
+                <span>Utilisateurs</span>
+            </a>
+            <a href="#" class="menu-item">
+                <i data-feather="settings"></i>
+                <span>Paramètres</span>
+            </a>
+        </div>
+
+        <div class="sidebar-footer">
+            <div class="user-profile">
+                <div class="user-avatar">
+                    <i data-feather="user"></i>
+                </div>
+                <div class="user-info">
+                    <div class="user-name">Admin</div>
+                    <div class="user-role">Administrateur</div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content" id="main-content">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-left">
+                <h1 class="page-title">{% block page_title %}Dashboard{% endblock %}</h1>
+                <div class="breadcrumb">
+                    {% block breadcrumb %}
+                    <span>Admin</span> / <span>Dashboard</span>
+                    {% endblock %}
+                </div>
+            </div>
+            
+            <div class="header-right">
+                <div class="header-actions">
+                    <button class="action-btn" id="notifications-btn">
+                        <i data-feather="bell"></i>
+                        <span class="badge">3</span>
+                    </button>
+                    
+                    <div class="theme-toggle">
+                        <button class="action-btn" id="theme-toggle">
+                            <i data-feather="sun"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="search-container">
+                        <input type="text" placeholder="Rechercher..." class="search-input">
+                        <i data-feather="search" class="search-icon"></i>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Content -->
+        <div class="content">
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    <!-- Notifications Panel -->
+    <div class="notifications-panel" id="notifications-panel">
+        <div class="panel-header">
+            <h3>Notifications</h3>
+            <button class="close-btn" id="close-notifications">
+                <i data-feather="x"></i>
+            </button>
+        </div>
+        <div class="panel-content">
+            <div class="notification-item">
+                <div class="notification-icon success">
+                    <i data-feather="check-circle"></i>
+                </div>
+                <div class="notification-content">
+                    <h4>Nouveau registre validé</h4>
+                    <p>5 nouveaux registres ont été ajoutés à la blockchain</p>
+                    <span class="time">Il y a 2 minutes</span>
+                </div>
+            </div>
+            
+            <div class="notification-item">
+                <div class="notification-icon warning">
+                    <i data-feather="alert-triangle"></i>
+                </div>
+                <div class="notification-content">
+                    <h4>Confiance OCR faible</h4>
+                    <p>3 scans nécessitent une vérification manuelle</p>
+                    <span class="time">Il y a 15 minutes</span>
+                </div>
+            </div>
+            
+            <div class="notification-item">
+                <div class="notification-icon info">
+                    <i data-feather="info"></i>
+                </div>
+                <div class="notification-content">
+                    <h4>Dataset généré</h4>
+                    <p>Nouveau dataset tabulaire disponible au téléchargement</p>
+                    <span class="time">Il y a 1 heure</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/feather-icons/4.29.0/feather.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+    {% block extra_js %}{% endblock %}
+    
+    <script>
+        // Initialize Feather Icons
+        feather.replace();
+        
+        // Remove loading overlay
+        window.addEventListener('load', function() {
+            setTimeout(() => {
+                document.getElementById('loading-overlay').style.opacity = '0';
+                setTimeout(() => {
+                    document.getElementById('loading-overlay').style.display = 'none';
+                }, 300);
+            }, 500);
+        });
+    </script>
+</body>
+</html>

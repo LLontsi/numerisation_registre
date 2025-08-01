@@ -1,0 +1,324 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - HealthChain AI{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<!-- Stats Cards -->
+<div class="stats-grid">
+    <div class="stat-card primary animate-in">
+        <div class="stat-icon">
+            <i data-feather="file-text"></i>
+        </div>
+        <div class="stat-content">
+            <div class="stat-number">{{ stats.total_registres }}</div>
+            <div class="stat-label">Registres Totaux</div>
+            <div class="stat-change positive">+{{ stats.registres_today }} aujourd'hui</div>
+        </div>
+        <div class="stat-chart">
+            <canvas id="registres-chart"></canvas>
+        </div>
+    </div>
+    
+    <div class="stat-card secondary animate-in" style="animation-delay: 0.1s">
+        <div class="stat-icon">
+            <i data-feather="shield"></i>
+        </div>
+        <div class="stat-content">
+            <div class="stat-number">{{ stats.total_blockchain }}</div>
+            <div class="stat-label">Blocs Blockchain</div>
+            <div class="stat-change positive">100% vérifié</div>
+        </div>
+        <div class="stat-chart">
+            <canvas id="blockchain-chart"></canvas>
+        </div>
+    </div>
+    
+    <div class="stat-card success animate-in" style="animation-delay: 0.2s">
+        <div class="stat-icon">
+            <i data-feather="database"></i>
+        </div>
+        <div class="stat-content">
+            <div class="stat-number">{{ stats.total_datasets }}</div>
+            <div class="stat-label">Datasets ML</div>
+            <div class="stat-change neutral">Prêt à l'emploi</div>
+        </div>
+        <div class="stat-chart">
+            <canvas id="datasets-chart"></canvas>
+        </div>
+    </div>
+    
+    <div class="stat-card warning animate-in" style="animation-delay: 0.3s">
+        <div class="stat-icon">
+            <i data-feather="users"></i>
+        </div>
+        <div class="stat-content">
+            <div class="stat-number">{{ stats.total_users }}</div>
+            <div class="stat-label">Utilisateurs Actifs</div>
+            <div class="stat-change positive">+2 cette semaine</div>
+        </div>
+        <div class="stat-chart">
+            <canvas id="users-chart"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Main Dashboard Content -->
+<div class="dashboard-grid">
+    <!-- Recent Activity -->
+    <div class="dashboard-card recent-activity animate-in" style="animation-delay: 0.4s">
+        <div class="card-header">
+            <h3>Activité Récente</h3>
+            <div class="card-actions">
+                <button class="btn-icon" title="Actualiser">
+                    <i data-feather="refresh-cw"></i>
+                </button>
+                <button class="btn-icon" title="Plus d'options">
+                    <i data-feather="more-horizontal"></i>
+                </button>
+            </div>
+        </div>
+        
+        <div class="card-content">
+            <div class="activity-timeline">
+                {% for registre in recent_registres %}
+                <div class="timeline-item">
+                    <div class="timeline-marker {{ 'verified' if registre.is_verified else 'pending' }}">
+                        <i data-feather="{{ 'check' if registre.is_verified else 'clock' }}"></i>
+                    </div>
+                    <div class="timeline-content">
+                        <h4>{{ registre.diagnostic }}</h4>
+                        <p>Patient: {{ registre.nom_patient[:10] }}... - Dr. {{ registre.medecin.nom if registre.medecin else 'Inconnu' }}</p>
+                        <span class="timeline-time">{{ registre.date_creation.strftime('%d/%m/%Y %H:%M') }}</span>
+                        <div class="confidence-badge {{ 'high' if registre.confidence_ocr >= 0.8 else 'medium' if registre.confidence_ocr >= 0.6 else 'low' }}">
+                            {{ (registre.confidence_ocr * 100)|round }}% confiance
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- OCR Performance Chart -->
+    <div class="dashboard-card ocr-performance animate-in" style="animation-delay: 0.5s">
+        <div class="card-header">
+            <h3>Performance OCR</h3>
+            <div class="performance-filters">
+                <select class="filter-select" id="ocr-period">
+                    <option value="7">7 derniers jours</option>
+                    <option value="30">30 derniers jours</option>
+                    <option value="90">3 derniers mois</option>
+                </select>
+            </div>
+        </div>
+        
+        <div class="card-content">
+            <div class="chart-container">
+                <canvas id="ocr-performance-chart"></canvas>
+            </div>
+            
+            <div class="performance-metrics">
+                <div class="metric">
+                    <span class="metric-label">Précision Moyenne</span>
+                    <span class="metric-value">87.3%</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Temps Moyen</span>
+                    <span class="metric-value">2.4s</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Succès Rate</span>
+                    <span class="metric-value">94.1%</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Blockchain Status -->
+    <div class="dashboard-card blockchain-status animate-in" style="animation-delay: 0.6s">
+        <div class="card-header">
+            <h3>État de la Blockchain</h3>
+            <div class="status-indicator verified">
+                <span class="status-dot"></span>
+                Opérationnelle
+            </div>
+        </div>
+        
+        <div class="card-content">
+            <div class="blockchain-visualization">
+                <div class="block-chain">
+                    <div class="block genesis">
+                        <div class="block-header">Genesis</div>
+                        <div class="block-hash">0000...</div>
+                    </div>
+                    
+                    <div class="block-connector"></div>
+                    
+                    <div class="block">
+                        <div class="block-header">#1</div>
+                        <div class="block-hash">a7f3...</div>
+                    </div>
+                    
+                    <div class="block-connector"></div>
+                    
+                    <div class="block">
+                        <div class="block-header">#2</div>
+                        <div class="block-hash">b8e4...</div>
+                    </div>
+                    
+                    <div class="block-connector"></div>
+                    
+                    <div class="block latest">
+                        <div class="block-header">#{{ stats.total_blockchain }}</div>
+                        <div class="block-hash">c9f5...</div>
+                        <div class="mining-animation"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="blockchain-stats">
+                <div class="stat-row">
+                    <span>Intégrité de la chaîne</span>
+                    <span class="value verified">100%</span>
+                </div>
+                <div class="stat-row">
+                    <span>Dernière transaction</span>
+                    <span class="value">Il y a 3 min</span>
+                </div>
+                <div class="stat-row">
+                    <span>Difficulté actuelle</span>
+                    <span class="value">4</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Quick Actions -->
+    <div class="dashboard-card quick-actions animate-in" style="animation-delay: 0.7s">
+        <div class="card-header">
+            <h3>Actions Rapides</h3>
+        </div>
+        
+        <div class="card-content">
+            <div class="actions-grid">
+                <button class="action-button primary" onclick="generateDataset()">
+                    <div class="action-icon">
+                        <i data-feather="download"></i>
+                    </div>
+                    <div class="action-content">
+                        <h4>Générer Dataset</h4>
+                        <p>Créer un nouveau dataset ML</p>
+                    </div>
+                </button>
+                
+                <button class="action-button secondary" onclick="verifyBlockchain()">
+                    <div class="action-icon">
+                        <i data-feather="shield-check"></i>
+                    </div>
+                    <div class="action-content">
+                        <h4>Vérifier Blockchain</h4>
+                        <p>Contrôle d'intégrité</p>
+                    </div>
+                </button>
+                
+                <button class="action-button success" onclick="exportData()">
+                    <div class="action-icon">
+                        <i data-feather="share"></i>
+                    </div>
+                    <div class="action-content">
+                        <h4>Exporter Données</h4>
+                        <p>Télécharger au format CSV</p>
+                    </div>
+                </button>
+                
+                <button class="action-button warning" onclick="systemMaintenance()">
+                    <div class="action-icon">
+                        <i data-feather="tool"></i>
+                    </div>
+                    <div class="action-content">
+                        <h4>Maintenance</h4>
+                        <p>Optimiser la base</p>
+                    </div>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Floating Action Button -->
+<div class="fab-container">
+    <button class="fab" id="main-fab">
+        <i data-feather="plus"></i>
+    </button>
+    
+    <div class="fab-menu" id="fab-menu">
+        <button class="fab-item" title="Nouveau registre">
+            <i data-feather="file-plus"></i>
+        </button>
+        <button class="fab-item" title="Import en lot">
+            <i data-feather="upload"></i>
+        </button>
+        <button class="fab-item" title="Analyse rapide">
+            <i data-feather="zap"></i>
+        </button>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+<script>
+    // Initialize Dashboard Charts
+    document.addEventListener('DOMContentLoaded', function() {
+        initializeDashboardCharts();
+        
+        // FAB Menu
+        const mainFab = document.getElementById('main-fab');
+        const fabMenu = document.getElementById('fab-menu');
+        
+        mainFab.addEventListener('click', function() {
+            fabMenu.classList.toggle('active');
+            mainFab.classList.toggle('active');
+        });
+    });
+    
+    // Quick Actions
+    function generateDataset() {
+        showNotification('Génération du dataset en cours...', 'info');
+        // API call to generate dataset
+    }
+    
+    function verifyBlockchain() {
+        showNotification('Vérification de la blockchain...', 'info');
+        // API call to verify blockchain
+    }
+    
+    function exportData() {
+        showNotification('Export des données...', 'info');
+        // API call to export data
+    }
+    
+    function systemMaintenance() {
+        showNotification('Maintenance du système...', 'warning');
+        // API call for maintenance
+    }
+    
+    function showNotification(message, type) {
+        // Notification system
+        const notification = document.createElement('div');
+        notification.className = `notification ${type}`;
+        notification.textContent = message;
+        document.body.appendChild(notification);
+        
+        setTimeout(() => {
+            notification.classList.add('show');
+        }, 100);
+        
+        setTimeout(() => {
+            notification.classList.remove('show');
+            setTimeout(() => notification.remove(), 300);
+        }, 3000);
+    }
+</script>
+{% endblock %}

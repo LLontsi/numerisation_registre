@@ -1,0 +1,446 @@
+{% extends "base.html" %}
+
+{% block title %}Blockchain - HealthChain AI{% endblock %}
+{% block page_title %}Blockchain{% endblock %}
+
+{% block breadcrumb %}
+<span>Admin</span> / <span>Blockchain</span>
+{% endblock %}
+
+{% block content %}
+<!-- Blockchain Stats -->
+<div class="blockchain-stats animate-in">
+    <div class="stat-card">
+        <div class="stat-icon">
+            <i data-feather="layers"></i>
+        </div>
+        <div class="stat-content">
+            <div class="stat-number">{{ transactions.total }}</div>
+            <div class="stat-label">Blocs Total</div>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon verified">
+            <i data-feather="shield-check"></i>
+        </div>
+        <div class="stat-content">
+            <div class="stat-number">100%</div>
+            <div class="stat-label">Intégrité</div>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon">
+            <i data-feather="clock"></i>
+        </div>
+        <div class="stat-content">
+            <div class="stat-number">2.4s</div>
+            <div class="stat-label">Temps Moyen</div>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon">
+            <i data-feather="zap"></i>
+        </div>
+        <div class="stat-content">
+            <div class="stat-number">4</div>
+            <div class="stat-label">Difficulté</div>
+        </div>
+    </div>
+</div>
+
+<!-- Blockchain Visualization -->
+<div class="blockchain-visualization-container animate-in" style="animation-delay: 0.2s">
+    <div class="card-header">
+        <h3>Visualisation de la Blockchain</h3>
+        <div class="blockchain-controls">
+            <button class="btn btn-primary" onclick="verifyChain()">
+                <i data-feather="check-circle"></i>
+                Vérifier la Chaîne
+            </button>
+            <button class="btn btn-secondary" onclick="mineNewBlock()">
+                <i data-feather="cpu"></i>
+                Miner un Bloc
+            </button>
+        </div>
+    </div>
+    
+    <div class="blockchain-chain">
+        <div class="chain-container" id="chain-container">
+            <!-- Genesis Block -->
+            <div class="block genesis">
+                <div class="block-header">
+                    <div class="block-number">Genesis</div>
+                    <div class="block-status verified">
+                        <i data-feather="check-circle"></i>
+                    </div>
+                </div>
+                <div class="block-content">
+                    <div class="block-hash">0000000000000000000000000000000000000000000000000000000000000000</div>
+                    <div class="block-data">
+                        <span class="data-label">Données:</span>
+                        <span class="data-value">Bloc Genesis HealthChain</span>
+                    </div>
+                    <div class="block-meta">
+                        <span>Nonce: 0</span>
+                        <span>Difficulté: 0</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Dynamic Blocks -->
+            {% for transaction in transactions.items %}
+            <div class="block-connector">
+                <div class="connector-line"></div>
+                <div class="connector-hash">{{ transaction.previous_hash[:8] }}...</div>
+            </div>
+            
+            <div class="block {{ 'latest' if loop.last else '' }}" data-block-id="{{ transaction.id }}">
+                <div class="block-header">
+                    <div class="block-number">#{{ transaction.block_number }}</div>
+                    <div class="block-status {{ 'verified' if transaction.is_verified else 'pending' }}">
+                        <i data-feather="{{ 'check-circle' if transaction.is_verified else 'clock' }}"></i>
+                    </div>
+                </div>
+                
+                <div class="block-content">
+                    <div class="block-hash" title="{{ transaction.hash }}">
+                        {{ transaction.hash }}
+                    </div>
+                    
+                    <div class="block-data">
+                        <div class="data-row">
+                            <span class="data-label">Patient:</span>
+                            <span class="data-value">{{ transaction.data.get('nom_patient', 'N/A')[:20] }}...</span>
+                        </div>
+                        <div class="data-row">
+                            <span class="data-label">Diagnostic:</span>
+                            <span class="data-value">{{ transaction.data.get('diagnostic', 'N/A')[:30] }}...</span>
+                        </div>
+                        <div class="data-row">
+                            <span class="data-label">Timestamp:</span>
+                            <span class="data-value">{{ transaction.timestamp.strftime('%d/%m/%Y %H:%M') }}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="block-meta">
+                        <span>Nonce: {{ transaction.nonce }}</span>
+                        <span>Difficulté: {{ transaction.difficulty }}</span>
+                        <span>Taille: {{ (transaction.data|string|length) }} bytes</span>
+                    </div>
+                </div>
+                
+                {% if loop.last %}
+                <div class="mining-animation" id="mining-animation"></div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- Transaction Details -->
+<div class="transactions-table animate-in" style="animation-delay: 0.4s">
+    <div class="card-header">
+        <h3>Détails des Transactions</h3>
+        <div class="table-actions">
+            <div class="search-container">
+                <input type="text" placeholder="Rechercher par hash..." class="search-input" id="hash-search">
+                <i data-feather="search"></i>
+            </div>
+            <button class="btn btn-secondary" onclick="exportBlockchain()">
+                <i data-feather="download"></i>
+                Exporter
+            </button>
+        </div>
+    </div>
+    
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Bloc #</th>
+                    <th>Hash</th>
+                    <th>Hash Précédent</th>
+                    <th>Timestamp</th>
+                    <th>Données</th>
+                    <th>Nonce</th>
+                    <th>Statut</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for transaction in transactions.items %}
+                <tr class="transaction-row" data-block-id="{{ transaction.id }}">
+                    <td>
+                        <span class="block-number">#{{ transaction.block_number }}</span>
+                    </td>
+                    <td>
+                        <div class="hash-cell">
+                            <span class="hash-short" title="{{ transaction.hash }}">
+                                {{ transaction.hash[:12] }}...
+                            </span>
+                            <button class="copy-btn" onclick="copyToClipboard('{{ transaction.hash }}')">
+                                <i data-feather="copy"></i>
+                            </button>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="hash-short" title="{{ transaction.previous_hash }}">
+                            {{ transaction.previous_hash[:12] }}...
+                        </span>
+                    </td>
+                    <td>
+                        <div class="timestamp">
+                            <div>{{ transaction.timestamp.strftime('%d/%m/%Y') }}</div>
+                            <div class="time">{{ transaction.timestamp.strftime('%H:%M:%S') }}</div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="data-summary">
+                            <div class="patient-name">{{ transaction.data.get('nom_patient', 'N/A')[:20] }}...</div>
+                            <div class="diagnosis">{{ transaction.data.get('diagnostic', 'N/A')[:30] }}...</div>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="nonce">{{ transaction.nonce }}</span>
+                    </td>
+                    <td>
+                        <span class="status-badge {{ 'verified' if transaction.is_verified else 'pending' }}">
+                            <i data-feather="{{ 'check-circle' if transaction.is_verified else 'clock' }}"></i>
+                            {{ 'Vérifié' if transaction.is_verified else 'En cours' }}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn-icon" onclick="viewTransaction({{ transaction.id }})" title="Voir détails">
+                                <i data-feather="eye"></i>
+                            </button>
+                            <button class="btn-icon" onclick="verifyTransaction({{ transaction.id }})" title="Vérifier">
+                                <i data-feather="shield-check"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Pagination -->
+{% if transactions.pages > 1 %}
+<div class="pagination-container animate-in" style="animation-delay: 0.6s">
+    <div class="pagination">
+        {% if transactions.has_prev %}
+        <a href="{{ url_for('blockchain_view', page=transactions.prev_num) }}" class="page-btn">
+            <i data-feather="chevron-left"></i>
+        </a>
+        {% endif %}
+        
+        {% for page_num in transactions.iter_pages() %}
+            {% if page_num %}
+                {% if page_num != transactions.page %}
+                <a href="{{ url_for('blockchain_view', page=page_num) }}" class="page-btn">{{ page_num }}</a>
+                {% else %}
+                <span class="page-btn active">{{ page_num }}</span>
+                {% endif %}
+            {% else %}
+                <span class="page-ellipsis">...</span>
+            {% endif %}
+        {% endfor %}
+        
+        {% if transactions.has_next %}
+        <a href="{{ url_for('blockchain_view', page=transactions.next_num) }}" class="page-btn">
+            <i data-feather="chevron-right"></i>
+        </a>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Transaction Detail Modal -->
+<div class="modal" id="transaction-modal">
+    <div class="modal-backdrop" onclick="closeTransactionModal()"></div>
+    <div class="modal-content large">
+        <div class="modal-header">
+            <h3>Détails de la Transaction</h3>
+            <button class="close-btn" onclick="closeTransactionModal()">
+                <i data-feather="x"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            <div id="transaction-details">
+                <!-- Transaction details will be loaded here -->
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Blockchain verification
+    function verifyChain() {
+        showNotification('Vérification de la chaîne en cours...', 'info');
+        
+        fetch('/api/v1/blockchain/verify-chain')
+            .then(response => response.json())
+            .then(data => {
+                if (data.success && data.valid) {
+                    showNotification('Chaîne blockchain intègre ✓', 'success');
+                } else {
+                    showNotification('Problème détecté dans la chaîne !', 'error');
+                }
+            });
+    }
+    
+    function verifyTransaction(id) {
+        fetch(`/api/v1/blockchain/verify/${id}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.verified) {
+                    showNotification('Transaction vérifiée ✓', 'success');
+                } else {
+                    showNotification('Transaction invalide !', 'error');
+                }
+            });
+    }
+    
+    function viewTransaction(id) {
+        fetch(`/api/v1/blockchain/transaction/${id}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    displayTransactionDetails(data.transaction);
+                    document.getElementById('transaction-modal').classList.add('active');
+                    document.body.style.overflow = 'hidden';
+                }
+            });
+    }
+    
+    function displayTransactionDetails(transaction) {
+        const detailsHtml = `
+            <div class="transaction-detail-grid">
+                <div class="detail-section">
+                    <h4>Informations du Bloc</h4>
+                    <div class="detail-item">
+                        <label>Numéro de Bloc:</label>
+                        <span>#${transaction.block_number}</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Hash:</label>
+                        <span class="hash-display">${transaction.hash}</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Hash Précédent:</label>
+                        <span class="hash-display">${transaction.previous_hash}</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Nonce:</label>
+                        <span>${transaction.nonce}</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Difficulté:</label>
+                        <span>${transaction.difficulty}</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Timestamp:</label>
+                        <span>${new Date(transaction.timestamp).toLocaleString()}</span>
+                    </div>
+                </div>
+                
+                <div class="detail-section">
+                    <h4>Données Médicales</h4>
+                    ${Object.entries(transaction.data).map(([key, value]) => `
+                        <div class="detail-item">
+                            <label>${key.replace('_', ' ').toUpperCase()}:</label>
+                            <span>${Array.isArray(value) ? value.join(', ') : value}</span>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+        `;
+        
+        document.getElementById('transaction-details').innerHTML = detailsHtml;
+    }
+    
+    function closeTransactionModal() {
+        document.getElementById('transaction-modal').classList.remove('active');
+        document.body.style.overflow = 'auto';
+    }
+    
+    function copyToClipboard(text) {
+        navigator.clipboard.writeText(text).then(() => {
+            showNotification('Hash copié dans le presse-papiers', 'success');
+        });
+    }
+    
+    function mineNewBlock() {
+        showNotification('Simulation du minage...', 'info');
+        
+        // Simulate mining animation
+        const miningElement = document.getElementById('mining-animation');
+        if (miningElement) {
+            miningElement.classList.add('active');
+            
+            setTimeout(() => {
+                miningElement.classList.remove('active');
+                showNotification('Bloc miné avec succès !', 'success');
+            }, 3000);
+        }
+    }
+    
+    function exportBlockchain() {
+        window.open('/api/v1/blockchain/export', '_blank');
+    }
+    
+    // Search functionality
+    document.getElementById('hash-search').addEventListener('input', function(e) {
+        const searchTerm = e.target.value.toLowerCase();
+        const rows = document.querySelectorAll('.transaction-row');
+        
+        rows.forEach(row => {
+            const hash = row.querySelector('.hash-short').textContent.toLowerCase();
+            const blockNumber = row.querySelector('.block-number').textContent.toLowerCase();
+            
+            if (hash.includes(searchTerm) || blockNumber.includes(searchTerm)) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        });
+    });
+    
+    function showNotification(message, type) {
+        const notification = document.createElement('div');
+        notification.className = `notification ${type}`;
+        notification.innerHTML = `
+            <i data-feather="${type === 'success' ? 'check-circle' : type === 'error' ? 'x-circle' : 'info'}"></i>
+            <span>${message}</span>
+        `;
+        document.body.appendChild(notification);
+        feather.replace();
+        
+        setTimeout(() => notification.classList.add('show'), 100);
+        setTimeout(() => {
+            notification.classList.remove('show');
+            setTimeout(() => notification.remove(), 300);
+        }, 3000);
+    }
+    
+    // Real-time blockchain status
+    setInterval(() => {
+        fetch('/api/v1/blockchain/status')
+            .then(response => response.json())
+            .then(data => {
+                // Update blockchain stats in real-time
+                if (data.new_blocks) {
+                    location.reload(); // Simple approach for demo
+                }
+            });
+    }, 30000); // Check every 30 seconds
+</script>
+{% endblock %}

@@ -1,0 +1,1221 @@
+{% extends "base.html" %}
+
+{% block title %}Datasets - HealthChain AI{% endblock %}
+{% block page_title %}Datasets ML{% endblock %}
+
+{% block breadcrumb %}
+<span>Admin</span> / <span>Datasets</span>
+{% endblock %}
+{% block extra_css %}
+<style>
+/* =============================================================================
+   DATASETS ML - STYLES CSS
+   ============================================================================= */
+
+/* Panel de création de datasets */
+
+.dataset-creation-panel {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.75rem;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+}
+
+.creation-header {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.creation-header h3 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #0f172a;
+    margin-bottom: 0.5rem;
+}
+
+.creation-header p {
+    color: #64748b;
+    font-size: 0.95rem;
+}
+
+.creation-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+}
+
+.dataset-type-card {
+    background: #f8fafc;
+    border: 2px solid #e2e8f0;
+    border-radius: 0.75rem;
+    padding: 1.5rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.dataset-type-card:hover {
+    border-color: #2563eb;
+    background: #eff6ff;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+}
+
+.type-icon {
+    width: 48px;
+    height: 48px;
+    background: #2563eb;
+    border-radius: 0.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    flex-shrink: 0;
+}
+
+.type-content {
+    flex: 1;
+}
+
+.type-content h4 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #0f172a;
+    margin-bottom: 0.25rem;
+}
+
+.type-content p {
+    color: #64748b;
+    font-size: 0.9rem;
+    margin-bottom: 0.75rem;
+}
+
+.type-meta {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+}
+
+.format-badge {
+    background: #16a34a;
+    color: white;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.25rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+.size-info {
+    color: #64748b;
+    font-size: 0.8rem;
+}
+
+.creation-arrow {
+    color: #2563eb;
+    opacity: 0.7;
+    transition: opacity 0.3s ease;
+}
+
+.dataset-type-card:hover .creation-arrow {
+    opacity: 1;
+}
+
+/* Grid des datasets existants */
+.datasets-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 1.5rem;
+}
+
+.dataset-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.75rem;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+}
+
+.dataset-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+    border-color: #cbd5e1;
+}
+
+.dataset-header {
+    padding: 1.25rem 1.25rem 0 1.25rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+}
+
+.dataset-type-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.375rem;
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+
+.dataset-type-badge.tabulaire {
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+.dataset-type-badge.images {
+    background: #f0fdf4;
+    color: #166534;
+}
+
+.dataset-type-badge.medical_nlp {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.dataset-actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.btn-icon {
+    width: 32px;
+    height: 32px;
+    border: none;
+    background: #f1f5f9;
+    border-radius: 0.375rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    color: #64748b;
+}
+
+.btn-icon:hover {
+    background: #e2e8f0;
+    color: #374151;
+}
+
+.dataset-content {
+    padding: 1.25rem;
+}
+
+.dataset-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #0f172a;
+    margin-bottom: 0.5rem;
+}
+
+.dataset-description {
+    color: #64748b;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    margin-bottom: 1rem;
+}
+
+.dataset-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.stat-item {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    color: #64748b;
+    font-size: 0.85rem;
+}
+
+.stat-item svg {
+    width: 16px;
+    height: 16px;
+}
+
+.dataset-preview {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.5rem;
+    padding: 1rem;
+    margin-top: 1rem;
+}
+
+.dataset-preview h5 {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 0.75rem;
+}
+
+.preview-stats {
+    display: grid;
+    gap: 0.5rem;
+}
+
+.preview-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.8rem;
+}
+
+.preview-item label {
+    color: #64748b;
+    font-weight: 500;
+}
+
+.preview-item span {
+    color: #374151;
+    font-weight: 600;
+}
+
+.dataset-footer {
+    padding: 1.25rem;
+    border-top: 1px solid #f1f5f9;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.dataset-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.created-by,
+.created-date {
+    font-size: 0.8rem;
+    color: #64748b;
+}
+
+.ml-frameworks {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.framework-btn {
+    padding: 0.375rem 0.75rem;
+    border: 1px solid;
+    border-radius: 0.375rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    background: white;
+}
+
+.framework-btn.sklearn {
+    border-color: #f97316;
+    color: #f97316;
+}
+
+.framework-btn.sklearn:hover {
+    background: #f97316;
+    color: white;
+}
+
+.framework-btn.tensorflow {
+    border-color: #0ea5e9;
+    color: #0ea5e9;
+}
+
+.framework-btn.tensorflow:hover {
+    background: #0ea5e9;
+    color: white;
+}
+
+.framework-btn.pytorch {
+    border-color: #dc2626;
+    color: #dc2626;
+}
+
+.framework-btn.pytorch:hover {
+    background: #dc2626;
+    color: white;
+}
+
+/* État vide */
+.empty-state {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 3rem 2rem;
+    background: #f8fafc;
+    border: 2px dashed #cbd5e1;
+    border-radius: 0.75rem;
+}
+
+.empty-icon {
+    width: 64px;
+    height: 64px;
+    background: #e2e8f0;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1rem;
+    color: #64748b;
+}
+
+.empty-state h3 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 0.5rem;
+}
+
+.empty-state p {
+    color: #64748b;
+    margin-bottom: 1.5rem;
+}
+
+/* Modales */
+.modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+}
+
+.modal.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+.modal-backdrop {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+}
+
+.modal-content {
+    background: white;
+    border-radius: 0.75rem;
+    max-width: 600px;
+    width: 90%;
+    max-height: 90vh;
+    overflow-y: auto;
+    position: relative;
+    z-index: 1001;
+    box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+}
+
+.modal-content.small {
+    max-width: 400px;
+}
+
+.modal-header {
+    padding: 1.5rem 1.5rem 0 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.modal-header h3 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #0f172a;
+}
+
+.close-btn {
+    width: 32px;
+    height: 32px;
+    border: none;
+    background: #f1f5f9;
+    border-radius: 0.375rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: #64748b;
+}
+
+.close-btn:hover {
+    background: #e2e8f0;
+}
+
+.modal-body {
+    padding: 1.5rem;
+}
+
+.modal-footer {
+    padding: 1.5rem;
+    border-top: 1px solid #e2e8f0;
+    display: flex;
+    gap: 1rem;
+    justify-content: flex-end;
+}
+
+/* Formulaires */
+.form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.form-group label {
+    font-weight: 500;
+    color: #374151;
+    font-size: 0.9rem;
+}
+
+.form-group small {
+    color: #64748b;
+    font-size: 0.8rem;
+}
+
+.form-control {
+    padding: 0.75rem;
+    border: 1px solid #d1d5db;
+    border-radius: 0.5rem;
+    font-size: 0.9rem;
+    transition: border-color 0.2s ease;
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.form-control[multiple] {
+    height: auto;
+    min-height: 100px;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+}
+
+.form-range {
+    width: 100%;
+    margin: 0.5rem 0;
+}
+
+.advanced-section {
+    border-top: 1px solid #e2e8f0;
+    padding-top: 1.25rem;
+    margin-top: 1.25rem;
+}
+
+.advanced-section h4 {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 1rem;
+}
+
+/* Preview dans la modale */
+.dataset-preview {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.5rem;
+    padding: 1rem;
+    margin-top: 1.25rem;
+}
+
+.dataset-preview h4 {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 0.75rem;
+}
+
+.preview-content {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.preview-stat {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.stat-label {
+    color: #64748b;
+    font-size: 0.85rem;
+}
+
+.stat-value {
+    color: #374151;
+    font-weight: 600;
+    font-size: 0.85rem;
+}
+
+/* Modale de progression */
+.progress-container {
+    text-align: center;
+    padding: 2rem;
+}
+
+.progress-icon {
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.spinner {
+    width: 48px;
+    height: 48px;
+    border: 4px solid #e2e8f0;
+    border-top: 4px solid #2563eb;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.progress-container h3 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #0f172a;
+    margin-bottom: 0.5rem;
+}
+
+.progress-container p {
+    color: #64748b;
+    margin-bottom: 1.5rem;
+}
+
+.progress-bar {
+    width: 100%;
+    height: 8px;
+    background: #e2e8f0;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 0.75rem;
+}
+
+.progress-fill {
+    height: 100%;
+    background: #2563eb;
+    transition: width 0.3s ease;
+    width: 0%;
+}
+
+/* Boutons */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.25rem;
+    border: 1px solid transparent;
+    border-radius: 0.5rem;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-decoration: none;
+    text-align: center;
+}
+
+.btn-primary {
+    background: #2563eb;
+    color: white;
+    border-color: #2563eb;
+}
+
+.btn-primary:hover {
+    background: #1d4ed8;
+    border-color: #1d4ed8;
+}
+
+.btn-secondary {
+    background: #6b7280;
+    color: white;
+    border-color: #6b7280;
+}
+
+.btn-secondary:hover {
+    background: #4b5563;
+    border-color: #4b5563;
+}
+
+/* Notifications */
+.notification {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.5rem;
+    padding: 1rem 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+    z-index: 9999;
+    transform: translateX(100%);
+    transition: transform 0.3s ease;
+    max-width: 400px;
+}
+
+.notification.show {
+    transform: translateX(0);
+}
+
+.notification.success {
+    border-left: 4px solid #16a34a;
+    color: #166534;
+}
+
+.notification.error {
+    border-left: 4px solid #dc2626;
+    color: #991b1b;
+}
+
+.notification.info {
+    border-left: 4px solid #0ea5e9;
+    color: #0c4a6e;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .dataset-creation-panel {
+        padding: 1.5rem;
+    }
+    
+    .creation-options {
+        grid-template-columns: 1fr;
+    }
+    
+    .datasets-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .dataset-type-card {
+        flex-direction: column;
+        text-align: center;
+        gap: 1rem;
+    }
+    
+    .type-content {
+        text-align: center;
+    }
+    
+    .dataset-footer {
+        flex-direction: column;
+        gap: 1rem;
+        align-items: flex-start;
+    }
+    
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+    
+    .modal-content {
+        width: 95%;
+        margin: 1rem;
+    }
+}
+</style>
+{% endblock %}
+{% block content %}
+<!-- Dataset Creation Panel -->
+<div class="dataset-creation-panel animate-in">
+    <div class="creation-header">
+        <h3>Créer un Nouveau Dataset</h3>
+        <p>Générez des datasets optimisés pour l'entraînement de modèles ML</p>
+    </div>
+    
+    <div class="creation-options">
+        <div class="dataset-type-card" onclick="createDataset('tabulaire')">
+            <div class="type-icon">
+                <i data-feather="grid"></i>
+            </div>
+            <div class="type-content">
+                <h4>Dataset Tabulaire</h4>
+                <p>Données structurées pour classification et régression</p>
+                <div class="type-meta">
+                    <span class="format-badge">CSV</span>
+                    <span class="size-info">~{{ stats.total_registres }} lignes</span>
+                </div>
+            </div>
+            <div class="creation-arrow">
+                <i data-feather="arrow-right"></i>
+            </div>
+        </div>
+        
+        <div class="dataset-type-card" onclick="createDataset('images')">
+            <div class="type-icon">
+                <i data-feather="image"></i>
+            </div>
+            <div class="type-content">
+                <h4>Dataset Images + Embeddings</h4>
+                <p>Images avec features vectorielles pour deep learning</p>
+                <div class="type-meta">
+                    <span class="format-badge">PKL</span>
+                    <span class="size-info">~{{ stats.total_images }} images</span>
+                </div>
+            </div>
+            <div class="creation-arrow">
+                <i data-feather="arrow-right"></i>
+            </div>
+        </div>
+        
+        <div class="dataset-type-card" onclick="createDataset('medical_nlp')">
+            <div class="type-icon">
+                <i data-feather="type"></i>
+            </div>
+            <div class="type-content">
+                <h4>Dataset NLP Médical</h4>
+                <p>Texte médical pour traitement du langage naturel</p>
+                <div class="type-meta">
+                    <span class="format-badge">JSON</span>
+                    <span class="size-info">~{{ stats.total_texts }} textes</span>
+                </div>
+            </div>
+            <div class="creation-arrow">
+                <i data-feather="arrow-right"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Existing Datasets -->
+<div class="datasets-grid animate-in" style="animation-delay: 0.2s">
+    {% for dataset in datasets.items %}
+    <div class="dataset-card {{ dataset.type_dataset }}" data-dataset-id="{{ dataset.id }}">
+        <div class="dataset-header">
+            <div class="dataset-type-badge {{ dataset.type_dataset }}">
+                <i data-feather="{{ 'grid' if dataset.type_dataset == 'tabulaire' else 'image' if dataset.type_dataset == 'images' else 'type' }}"></i>
+                {{ dataset.type_dataset.title() }}
+            </div>
+            <div class="dataset-actions">
+                <button class="btn-icon" onclick="downloadDataset({{ dataset.id }})" title="Télécharger">
+                    <i data-feather="download"></i>
+                </button>
+                <button class="btn-icon" onclick="shareDataset({{ dataset.id }})" title="Partager">
+                    <i data-feather="share"></i>
+                </button>
+                <button class="btn-icon" onclick="deleteDataset({{ dataset.id }})" title="Supprimer">
+                    <i data-feather="trash-2"></i>
+                </button>
+            </div>
+        </div>
+        
+        <div class="dataset-content">
+            <h4 class="dataset-title">{{ dataset.nom }}</h4>
+            <p class="dataset-description">{{ dataset.description[:100] }}...</p>
+            
+            <div class="dataset-stats">
+                <div class="stat-item">
+                    <i data-feather="database"></i>
+                    <span>{{ dataset.taille }} enregistrements</span>
+                </div>
+                
+                {% if dataset.colonnes %}
+                <div class="stat-item">
+                    <i data-feather="columns"></i>
+                    <span>{{ dataset.colonnes|length }} colonnes</span>
+                </div>
+                {% endif %}
+                
+                <div class="stat-item">
+                    <i data-feather="file"></i>
+                    <span>{{ dataset.format_fichier.upper() }}</span>
+                </div>
+            </div>
+            
+            {% if dataset.statistiques %}
+            <div class="dataset-preview">
+                <h5>Aperçu des Données</h5>
+                <div class="preview-stats">
+                    {% if dataset.statistiques.get('age_distribution') %}
+                    <div class="preview-item">
+                        <label>Âge moyen:</label>
+                        <span>{{ "%.1f"|format(dataset.statistiques.age_distribution.mean) }} ans</span>
+                    </div>
+                    {% endif %}
+                    
+                    {% if dataset.statistiques.get('gender_distribution') %}
+                    <div class="preview-item">
+                        <label>Répartition H/F:</label>
+                        <span>{{ dataset.statistiques.gender_distribution.get('M', 0) }}/{{ dataset.statistiques.gender_distribution.get('F', 0) }}</span>
+                    </div>
+                    {% endif %}
+                    
+                    {% if dataset.statistiques.get('confidence_stats') %}
+                    <div class="preview-item">
+                        <label>Confiance OCR:</label>
+                        <span>{{ "%.1f"|format(dataset.statistiques.confidence_stats.mean * 100) }}%</span>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        
+        <div class="dataset-footer">
+            <div class="dataset-meta">
+                <span class="created-by">Par {{ dataset.user }}</span>
+                <span class="created-date">{{ dataset.date_creation.strftime('%d/%m/%Y') }}</span>
+            </div>
+            
+            <div class="ml-frameworks">
+                <button class="framework-btn sklearn" onclick="exportForFramework({{ dataset.id }}, 'sklearn')" title="Export Scikit-learn">
+                    <span>sklearn</span>
+                </button>
+                <button class="framework-btn tensorflow" onclick="exportForFramework({{ dataset.id }}, 'tensorflow')" title="Export TensorFlow">
+                    <span>TF</span>
+                </button>
+                <button class="framework-btn pytorch" onclick="exportForFramework({{ dataset.id }}, 'pytorch')" title="Export PyTorch">
+                    <span>PyTorch</span>
+                </button>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+    
+    {% if not datasets.items %}
+    <div class="empty-state">
+        <div class="empty-icon">
+            <i data-feather="database"></i>
+        </div>
+        <h3>Aucun Dataset</h3>
+        <p>Créez votre premier dataset à partir des données OCR collectées</p>
+        <button class="btn btn-primary" onclick="createDataset('tabulaire')">
+            <i data-feather="plus"></i>
+            Créer un Dataset
+        </button>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Dataset Creation Modal -->
+<div class="modal" id="creation-modal">
+    <div class="modal-backdrop" onclick="closeCreationModal()"></div>
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Créer un Dataset <span id="dataset-type-title"></span></h3>
+            <button class="close-btn" onclick="closeCreationModal()">
+                <i data-feather="x"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            <form id="dataset-form" class="form">
+                <div class="form-group">
+                    <label for="dataset-name">Nom du Dataset</label>
+                    <input type="text" id="dataset-name" class="form-control" placeholder="Mon Dataset Médical">
+                </div>
+                
+                <div class="form-group">
+                    <label for="dataset-description">Description</label>
+                    <textarea id="dataset-description" class="form-control" rows="3" placeholder="Description du dataset et de son utilisation..."></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="dataset-public"> 
+                        Rendre ce dataset public
+                    </label>
+                    <small>Les datasets publics peuvent être utilisés par d'autres utilisateurs</small>
+                </div>
+                
+                <div id="advanced-options" class="advanced-section">
+                    <h4>Options Avancées</h4>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="date-from">Date de début</label>
+                            <input type="date" id="date-from" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label for="date-to">Date de fin</label>
+                            <input type="date" id="date-to" class="form-control">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="confidence-threshold">Seuil de confiance OCR</label>
+                        <input type="range" id="confidence-threshold" min="0" max="1" step="0.1" value="0.8" class="form-range">
+                        <span id="confidence-value">80%</span>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="diagnostic-filter">Filtrer par diagnostic</label>
+                        <select id="diagnostic-filter" class="form-control" multiple>
+                            <option value="paludisme">Paludisme</option>
+                            <option value="gastrite">Gastrite</option>
+                            <option value="pneumonie">Pneumonie</option>
+                            <option value="hypertension">Hypertension</option>
+                            <option value="diabete">Diabète</option>
+                        </select>
+                    </div>
+                </div>
+            </form>
+            
+            <div class="dataset-preview" id="dataset-preview">
+                <h4>Aperçu</h4>
+                <div class="preview-content">
+                    <div class="preview-stat">
+                        <span class="stat-label">Enregistrements estimés:</span>
+                        <span class="stat-value" id="estimated-records">-</span>
+                    </div>
+                    <div class="preview-stat">
+                        <span class="stat-label">Taille approximative:</span>
+                        <span class="stat-value" id="estimated-size">-</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeCreationModal()">Annuler</button>
+            <button class="btn btn-primary" onclick="generateDataset()" id="generate-btn">
+                <i data-feather="cpu"></i>
+                Générer le Dataset
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Progress Modal -->
+<div class="modal" id="progress-modal">
+    <div class="modal-content small">
+        <div class="modal-body">
+            <div class="progress-container">
+                <div class="progress-icon">
+                    <div class="spinner"></div>
+                </div>
+                <h3>Génération en cours...</h3>
+                <p id="progress-message">Préparation des données</p>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+                <span id="progress-percent">0%</span>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    let currentDatasetType = null;
+    let generationProgress = 0;
+    
+    // Dataset Creation
+    function createDataset(type) {
+        currentDatasetType = type;
+        document.getElementById('dataset-type-title').textContent = type.charAt(0).toUpperCase() + type.slice(1);
+        document.getElementById('creation-modal').classList.add('active');
+        document.body.style.overflow = 'hidden';
+        
+        // Update estimated records
+        updateEstimates();
+    }
+    
+    function closeCreationModal() {
+        document.getElementById('creation-modal').classList.remove('active');
+        document.body.style.overflow = 'auto';
+        currentDatasetType = null;
+    }
+    
+    function updateEstimates() {
+        // Simulate API call to get estimates
+        const filters = getFormFilters();
+        
+        fetch('/api/v1/datasets/estimate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ type: currentDatasetType, ...filters })
+        })
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById('estimated-records').textContent = data.records || '0';
+            document.getElementById('estimated-size').textContent = data.size || '0 KB';
+        });
+    }
+    
+    function getFormFilters() {
+        return {
+            confidence_threshold: parseFloat(document.getElementById('confidence-threshold').value),
+            date_from: document.getElementById('date-from').value,
+            date_to: document.getElementById('date-to').value,
+            diagnostics: Array.from(document.getElementById('diagnostic-filter').selectedOptions).map(opt => opt.value)
+        };
+    }
+    
+    function generateDataset() {
+        const formData = {
+            nom: document.getElementById('dataset-name').value,
+            description: document.getElementById('dataset-description').value,
+            type: currentDatasetType,
+            is_public: document.getElementById('dataset-public').checked,
+            ...getFormFilters()
+        };
+        
+        if (!formData.nom.trim()) {
+            showNotification('Veuillez saisir un nom pour le dataset', 'error');
+            return;
+        }
+        
+        // Show progress modal
+        closeCreationModal();
+        document.getElementById('progress-modal').classList.add('active');
+        
+        // Start generation
+        fetch('/api/v1/datasets', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(formData)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                simulateProgress(() => {
+                    document.getElementById('progress-modal').classList.remove('active');
+                    showNotification('Dataset créé avec succès !', 'success');
+                    location.reload();
+                });
+            } else {
+                document.getElementById('progress-modal').classList.remove('active');
+                showNotification('Erreur lors de la création : ' + data.message, 'error');
+            }
+        });
+    }
+    
+    function simulateProgress(onComplete) {
+        const messages = [
+            'Extraction des données...',
+            'Nettoyage et préparation...',
+            'Génération des features...',
+            'Calcul des statistiques...',
+            'Sauvegarde du dataset...',
+            'Finalisation...'
+        ];
+        
+        let step = 0;
+        const interval = setInterval(() => {
+            generationProgress = Math.min(95, (step / messages.length) * 100);
+            document.getElementById('progress-fill').style.width = generationProgress + '%';
+            document.getElementById('progress-percent').textContent = Math.round(generationProgress) + '%';
+            
+            if (step < messages.length) {
+                document.getElementById('progress-message').textContent = messages[step];
+            }
+            
+            step++;
+            
+            if (step > messages.length) {
+                document.getElementById('progress-fill').style.width = '100%';
+                document.getElementById('progress-percent').textContent = '100%';
+                document.getElementById('progress-message').textContent = 'Terminé !';
+                
+                setTimeout(() => {
+                    clearInterval(interval);
+                    onComplete();
+                }, 500);
+            }
+        }, 800);
+    }
+    
+    // Dataset Actions
+    function downloadDataset(id) {
+        window.open(`/api/v1/datasets/${id}/download`, '_blank');
+    }
+    
+    function shareDataset(id) {
+        const shareUrl = `${window.location.origin}/datasets/${id}`;
+        navigator.clipboard.writeText(shareUrl).then(() => {
+            showNotification('Lien de partage copié !', 'success');
+        });
+    }
+    
+    function deleteDataset(id) {
+        if (confirm('Êtes-vous sûr de vouloir supprimer ce dataset ?')) {
+            fetch(`/api/v1/datasets/${id}`, {
+                method: 'DELETE'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showNotification('Dataset supprimé', 'success');
+                    location.reload();
+                }
+            });
+        }
+    }
+    
+    function exportForFramework(id, framework) {
+        showNotification(`Export ${framework} en cours...`, 'info');
+        
+        fetch(`/api/v1/datasets/${id}/export/${framework}`)
+            .then(response => response.blob())
+            .then(blob => {
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `dataset_${framework}_${id}.pkl`;
+                a.click();
+                
+                showNotification(`Dataset exporté pour ${framework}`, 'success');
+            });
+    }
+    
+    // Form interactions
+    document.getElementById('confidence-threshold').addEventListener('input', function(e) {
+        const value = Math.round(e.target.value * 100);
+        document.getElementById('confidence-value').textContent = value + '%';
+        updateEstimates();
+    });
+    
+    document.getElementById('diagnostic-filter').addEventListener('change', updateEstimates);
+    document.getElementById('date-from').addEventListener('change', updateEstimates);
+    document.getElementById('date-to').addEventListener('change', updateEstimates);
+    
+    function showNotification(message, type) {
+        const notification = document.createElement('div');
+        notification.className = `notification ${type}`;
+        notification.innerHTML = `
+            <i data-feather="${type === 'success' ? 'check-circle' : type === 'error' ? 'x-circle' : 'info'}"></i>
+            <span>${message}</span>
+        `;
+        document.body.appendChild(notification);
+        feather.replace();
+        
+        setTimeout(() => notification.classList.add('show'), 100);
+        setTimeout(() => {
+            notification.classList.remove('show');
+            setTimeout(() => notification.remove(), 300);
+        }, 3000);
+    }
+</script>
+{% endblock %}
